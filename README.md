@@ -13,7 +13,7 @@ An empty library shows samples (`js/samples.js`: real games, invented scores, ho
 |---|---|---|
 | Up next | The 3D shelf at the top: what to play next | 3D Book Shelf (Sumit) |
 | Playing | A stage filled by one game's artwork and logo from Steam (or its cover), with your hours or plays and the progress. The other games wait in a row below it | Console home screens |
-| Want to play | A wall of artwork: the sooner you want a game, the bigger it hangs. And **Pick one for me** | Drawn for this site |
+| Want to play | Covers that lean back while the character steps out, and **Pick one for me**. The cut-outs are in `assets/cutouts/`, listed in `js/cutouts.js`; a game without one lifts its logo or name instead | 3D card hover effects where products pop out (NaushadAP, codepen.io/naushadap/pen/QwLwzEV) |
 | What I played | Everything played, with scores, on shelves | Reading Room (Pavel Troshkin) |
 | On hold and dropped | Spines, with the hours you put in | Book Shelf (realvjy) |
 

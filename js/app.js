@@ -187,7 +187,7 @@
     return `<div class="wd${real(b) ? ' real' : ''}" style="--avg:${Cover.tint(b)}" data-act="look" data-id="${b.id}" aria-hidden="true">${real(b) ? pic(b, 'library_hero.jpg', 'wd-art') + pic(b, 'logo.png', 'wd-logo') : ''}<span class="wd-own">${own}</span></div>`;
   }
   document.addEventListener('error', e => {
-    const i = e.target, w = i.dataset?.steam && i.closest('.wd');
+    const i = e.target, w = i.dataset?.steam && i.closest('.wd, .pop');
     if (!w) return;
     if (i.matches('.wd-logo')) { w.classList.add('unnamed'); return i.remove(); }
     gone.add(+i.dataset.steam); w.classList.remove('real');
@@ -212,10 +212,15 @@
     try { shapes.set(i.src, shape(i)); i.style.aspectRatio = shapes.get(i.src); } catch { /* it stays a standing cover */ }
   }, true);
 
+  // The character on the stage's artwork, in the same place, to step out of it.
+  function stepOut(b) {
+    const c = real(b) && cutout(b), [l, y, r] = c?.stage || [];
+    return c?.stage ? `<div class="hh-cut" aria-hidden="true"><img src="${c.src}" alt="" draggable="false" style="left:calc(50cqw + ${((l - 960) / 6.2).toFixed(2)}cqh);top:${(y / 6.2).toFixed(2)}cqh;width:${((r - l) / 6.2).toFixed(2)}cqh"></div>` : '';
+  }
   function playing(b) {
     const t = table(b), blocked = !out(b), left = b.hours && !b.times ? b.hours - b.at : 0;
     const note = airs(b) || (t ? [seats(b), b.duration && N(b.duration, 'minute')].filter(Boolean).join(' · ') : left > 0 ? S(`About ${N(left, 'hour')} left`, `باقي نحو ${N(left, 'hour')}`) : '');
-    return `<article class="hh${entering ? ' enter' : ''}" data-id="${b.id}">${wide(b)}
+    return `<article class="hh${entering ? ' enter' : ''}" data-id="${b.id}">${wide(b)}${stepOut(b)}
       <div class="hh-panel"><div class="hh-head"><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'tk-ar')}<p class="prog-note" dir="auto">${esc(t ? b.by : b.on || b.by)}</p></div>
       <div class="hh-run"><div class="hh-at">${atBox(b)}${note ? `<p class="prog-note">${note}</p>` : ''}</div>${bar(b)}</div>
       <div class="hh-acts"><button type="button" class="btn solid" data-act="plus" data-id="${b.id}" ${blocked ? 'disabled' : ''} aria-label="${esc(t ? S(`We played ${b.title} once more`, `لعبنا ${b.title} مرة أخرى`) : S(`I played ${b.title} for another hour`, `لعبت ${b.title} ساعة أخرى`))}">${blocked ? S('Not out yet', 'لم تصدر بعد') : t ? S('We played again', 'لعبناها مرة أخرى') : S('Played an hour', 'لعبت ساعة')}</button>
@@ -223,16 +228,17 @@
   }
   const tile = (b, now) => `<button type="button" class="st" data-act="stage" data-id="${b.id}" aria-pressed="${now}"><span class="st-pic" aria-hidden="true">${b.cover ? `<img src="${esc(b.cover)}" alt="" draggable="false">` : Cover.html(b)}</span><span class="st-in"><b dir="auto">${esc(b.title)}</b><span>${N(b.at, table(b) ? 'play' : 'hour')}</span>${b.hours ? `<i class="st-bar"><i style="width:${part(b).toFixed(1)}%"></i></i>` : ''}</span></button>`;
 
-  // Want to play: a wall of artwork. The sooner a game is wanted, the bigger it hangs, and every row is filled from side to side.
-  const inRows = (l, n) => { const k = Math.ceil(l.length / n), out = []; for (let i = 0, a = 0; i < k; i++) { const m = Math.ceil((l.length - a) / (k - i)); out.push(l.slice(a, a += m)); } return out; };
-  function wall(l) {
-    let now = l.filter(b => b.level === 'now'); if (!now.length) now = l.slice(0, 2);
-    const rest = l.filter(b => !now.includes(b)), soon = rest.filter(b => b.level === 'soon');
-    return [['big', now, 2], ['mid', soon, 3], ['', rest.filter(b => !soon.includes(b)), 4]].flatMap(([size, some, n]) => inRows(some, n).map(r => `<div class="mc-row ${size}">${r.map(poster).join('')}</div>`)).join('');
+  // Want to play: "3D card hover effects where products pop out" by NaushadAP. The cover leans back, and the character steps out of it with the title.
+  const cutout = b => { const s = 's' + b.steam, w = 'w' + b.wd, k = CUTOUTS[s] ? s : CUTOUTS[w] ? w : ''; return k && { ...CUTOUTS[k], src: `assets/cutouts/${k}.webp` }; };
+  function pop(b) {
+    const c = cutout(b), has = c && !c.none, art = real(b) && has && c.at !== undefined;    // the wide artwork has no title on it, so the logo stands on it from the start. Without a cut-out it only comes in when the cover leans back
+    return `<div class="pop${real(b) ? ' real' : ''}${art ? ' art' : ''}" style="--avg:${Cover.tint(b)}${has ? `;--w:${c.w}%;--up:${-(c.up || 15)}%;--x:${c.x || 50}%` : ''}" data-act="look" data-id="${b.id}" aria-hidden="true">
+      <div class="pop-back">${b.cover ? `<img src="${esc(b.cover)}" alt="" draggable="false">` : Cover.html(b)}${real(b) ? pic(b, 'library_hero.jpg', 'pop-art').replace('<img', `<img style="object-position:${c?.at ?? 50}% 0"`) : ''}</div>
+      ${has ? `<img class="pop-out" src="${c.src}" alt="" loading="lazy" decoding="async" draggable="false">` : ''}${real(b) ? pic(b, 'logo.png', 'pop-title') : has || !b.ios ? '' : `<b class="pop-title" dir="auto">${esc(b.title)}</b>`}</div>`;
   }
   const brief = b => [table(b) && seats(b), table(b) ? b.duration && N(b.duration, 'minute') : b.hours && N(b.hours, 'hour'), b.year].filter(Boolean).join(' · ');
   const wanted = () => list.filter(b => b.status === 'want' && (wantFilter === 'all' || (GROUPS[wantFilter] ? inGroup(wantFilter)(b) : wantFilter === 'own' ? b.own : wantFilter === 'buy' ? !b.own : b.level === wantFilter.slice(1))));
-  const poster = b => `<article class="mc" data-id="${b.id}">${wide(b)}${b.level ? `<p class="mc-when ${b.level}">${S(...LEVELS[rank(b)].slice(1))}</p>` : ''}
+  const poster = b => `<article class="mc" data-id="${b.id}">${pop(b)}${b.level ? `<p class="mc-when ${b.level}">${S(...LEVELS[rank(b)].slice(1))}</p>` : ''}
         <div class="mc-in"><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'mc-ar')}<p class="prog-note" dir="auto">${[b.by, !table(b) && onWhat(b)].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' · ')}</p><p class="prog-note">${airs(b) || brief(b)}</p>
         <div class="acts icos">${ico('start', b, 'Start playing', 'ابدأ اللعب', 'play', 'solid')}${ico('done', b, 'I already played it', 'لعبتها من قبل', 'check')}${ico('own', b, ...(b.own ? ['You own it', 'تملكها', 'owned'] : ['I own it', 'أملكها', 'box']))}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزلها من التالية', 'starred'] : ['Up next', 'التالية', 'star']))}
           <span class="ico i-flag ${b.level}" data-tip="${esc(b.level ? tip(...LEVELS[rank(b)].slice(1)) : tip('How soon', 'متى'))}"><select data-level data-id="${b.id}" aria-label="${esc(S(`How soon you want to play ${b.title}`, `متى تريد أن تلعب ${b.title}`))}">${LEVELS.map(([k, en, ar]) => `<option value="${k}"${k === b.level ? ' selected' : ''}>${esc(tip(en, ar))}</option>`).join('')}</select></span>${linked(b)}${mover(b)}</div></div></article>`;
@@ -243,7 +249,7 @@
     const full = wanted().sort((a, b) => b.top - a.top || rank(a) - rank(b) || newest(a, b)), some = wantAll || full.length <= 30 ? full : full.slice(0, 24);
     put('b-want', !all.length ? empty(S('Games you want to play go here.', 'هنا ما تريد أن تلعبه.'), 'want', 'Add a game to play', 'أضف لعبة تريدها')
       : `<div class="want-top"><div class="chips" role="group" aria-label="${S('Show', 'اعرض')}">${tabs.map(([k, en, ar, n]) => chip('wanttab', k, en, ar, n, k === wantFilter)).join('')}</div>${full.length > 1 ? `<button class="btn solid" data-act="lucky">${glyph('dice')}<span>${L('Pick one for me', 'اختر لي')}</span></button>` : ''}</div>
-      <div class="mc-wall">${wall(some)}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
+      <div class="mc-grid">${some.map(poster).join('')}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
   }
 
   // What I played: Reading Room, every one on its board.
@@ -727,12 +733,12 @@
     el.disabled = true;
     if (!calm.matches) for (let i = 0; i < 9 && cards.length > 1; i++) { const c = cards[Math.random() * Math.min(12, cards.length) | 0]; c.classList.add('lit'); await wait(70 + i * 12); c.classList.remove('lit'); }
     el.disabled = false;
-    look(one.id, cards.find(c => c.dataset.id === one.id)?.querySelector('.cov, .wd:not(.real) .wd-cover')?.getBoundingClientRect());
+    look(one.id, cards.find(c => c.dataset.id === one.id)?.querySelector('.cov, .pop-back')?.getBoundingClientRect());
   }
   const ACT = {
     quick: (b, el) => openQuick(el.dataset.as),
     online: () => { const q = $('q').value.trim(); $('answer').hidden = true; $('q').value = ''; openQuick('', q); },
-    look: (b, el) => look(b.id, (el.closest('li, article, .rr-book, .fx-book') || el).querySelector('.cov, .wd:not(.real) .wd-cover')?.getBoundingClientRect()),
+    look: (b, el) => look(b.id, (el.closest('li, article, .rr-book, .fx-book') || el).querySelector('.cov, .pop-back')?.getBoundingClientRect()),
     stage: b => { staged = b.id; entering = true; drawPlaying(); entering = false; document.querySelector(`.st[data-id="${b.id}"]`)?.focus({ preventScroll: true }); },
     pick, edit: b => openForm(b),
     start: b => move(b, 'playing'), done: b => move(b, 'done'), pause: b => move(b, 'paused'), drop: b => move(b, 'dropped'), want: b => move(b, 'want'),
@@ -796,6 +802,11 @@
   $('menu').querySelectorAll('[data-ui]').forEach(x => x.setAttribute('aria-pressed', x.dataset.ui === I18N.mode));
   if (localStorage.getItem('games-colours') !== 'print') { document.documentElement.classList.add('true-colours'); $('colours').setAttribute('aria-pressed', true); }
 
+  // Without a mouse, the card in the middle of the screen is the one that opens up.
+  if (matchMedia('(hover: none)').matches) {
+    const mid = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '-46% 0px -46%' });
+    addEventListener('drawn', () => { mid.disconnect(); document.querySelectorAll('.mc, .hh').forEach(el => mid.observe(el)); });
+  }
   // Cases on the shelf lean toward the pointer.
   $('b-played').addEventListener('pointermove', e => {
     const b = e.target.closest('.rr-book');
