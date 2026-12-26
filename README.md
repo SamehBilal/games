@@ -12,8 +12,8 @@ An empty library shows samples (`js/samples.js`: real games, invented scores, ho
 | Section | What goes there | Design from the `templates` repo |
 |---|---|---|
 | Up next | The 3D shelf at the top: what to play next | 3D Book Shelf (Sumit) |
-| Playing | A handheld console for each video game: press the stick for another hour. A board for each table game: roll the die for another play | Drawn for this site |
-| Want to play | Collectible cards: gold for right away, silver for soon, the cover's own colour for the rest. And **Pick one for me** | Drawn for this site |
+| Playing | The game's wide artwork and logo from Steam, or its cover on a backdrop of itself, with your hours or plays and the progress | Steam's own game pages |
+| Want to play | The picture each game has in the shop, how soon you want it, and **Pick one for me** | Steam's shop |
 | What I played | Everything played, with scores, on shelves | Reading Room (Pavel Troshkin) |
 | On hold and dropped | Spines, with the hours you put in | Book Shelf (realvjy) |
 

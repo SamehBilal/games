@@ -155,13 +155,13 @@
   }
   EXAMPLES.forEach(b => { b.cover = ''; });
 
-  // Playing: a handheld console for each, whose stick adds an hour. Games for the table lie on a board, with a die for another play.
+  // Playing: the game's own wide artwork with its logo on it, and what was played below, as on a game's page in Steam.
   function drawPlaying() {
     const all = list.filter(on('playing')).sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
     const soon = list.filter(b => ['playing', 'want'].includes(b.status) && !out(b) && !b.near && b.nextAt * 1000 < Date.now() + 60 * 864e5).sort((a, b) => a.nextAt - b.nextAt);
     const coming = soon.length ? `<div class="wk"><h3 class="mg-h">${L('Out in the next two months', 'تصدر خلال شهرين')}</h3><ul>${soon.map(b => `<li><button data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${esc(b.title)}</b><em>${esc(onWhat(b))}</em><em>${at(b, { weekday: 'long', day: 'numeric', month: 'long' })}</em></span></button></li>`).join('')}</ul></div>` : '';
     put('b-playing', !all.length ? empty(S('What you’re playing goes here, with the hours you put in.', 'هنا ما تلعبه الآن مع ساعات اللعب.'), 'playing', 'Add what I’m playing', 'أضف ما ألعبه') + coming
-      : stats() + `<div class="hh-list">${all.map(device).join('')}</div>` + coming);
+      : stats() + `<div class="hh-list">${all.map(playing).join('')}</div>` + coming);
   }
   function stats() {
     const daily = new Map(), back = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
@@ -175,28 +175,51 @@
   const part = b => Math.min(100, b.at / b.hours * 100);
   const bar = b => b.hours ? `<div class="prog-bar ${b.hours <= 26 ? 'cells' : ''}" style="--n:${b.hours}" role="img" aria-label="${S(`${b.at} of about ${b.hours} hours`, `${b.at} من نحو ${b.hours} ساعة`)}"><i style="width:${part(b).toFixed(1)}%"></i></div>` : '';
   const atBox = b => `<label class="tk-ep"><span class="lbl">${table(b) ? L('Times played', 'مرات اللعب') : L('Hours', 'الساعات')}</span><span><input data-at data-id="${b.id}" value="${b.at}" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${esc(table(b) ? S(`How many times you played ${b.title}`, `كم مرة لعبت ${b.title}`) : S(`Hours you played ${b.title}`, `ساعات لعبك في ${b.title}`))}">${b.hours ? `<i>/ ${b.hours}</i>` : ''}</span></label>`;
-  const PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-  const die = n => `<span class="die" aria-hidden="true">${PIPS[n].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}"></i>`).join('')}</span>`;
-  function device(b) {
+  // The wide artwork comes from Steam. A game that isn't there, or a page without internet, has its cover on a backdrop made of itself.
+  const STEAM = 'https://cdn.cloudflare.steamstatic.com/steam/apps/', gone = new Set(), shapes = new Map();
+  function wide(b, hero) {
+    const real = b.steam && !gone.has(b.steam), pic = (file, cls) => `<img class="${cls}" src="${STEAM}${b.steam}/${file}" data-steam="${b.steam}" alt="" loading="lazy" decoding="async" draggable="false">`;
+    const own = b.cover ? `<img class="wd-back" src="${esc(b.cover)}" alt="" draggable="false"><img class="wd-cover" src="${esc(b.cover)}" alt="" draggable="false"${shapes.has(b.cover) ? ` style="aspect-ratio:${shapes.get(b.cover)}"` : ''}>` : `<span class="wd-cover">${Cover.html(b)}</span>`;
+    return `<div class="wd${hero ? ' hero' : ''}${real ? ' real' : ''}" style="--avg:${Cover.tint(b)}" data-act="look" data-id="${b.id}" aria-hidden="true">${real ? hero ? pic('library_hero.jpg', 'wd-art') + pic('logo.png', 'wd-logo') : pic('header.jpg', 'wd-art') : ''}<span class="wd-own">${own}</span></div>`;
+  }
+  // A square box or a photo was stored standing on a case in its own colours (see fromBlob). Here only the picture itself is shown:
+  // its two edges are the strongest pair of lines at the same distance from the top and the bottom.
+  function shape(img) {
+    if (img.naturalWidth !== 400 || img.naturalHeight !== 560) return '5/7';
+    const c = document.createElement('canvas'), H = 560, W = 100; c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, row = W * 4;
+    const step = y => { let s = 0; for (let i = 0; i < row; i++) if (i % 4 < 3) s += Math.abs(d[y * row + i] - d[(y - 1) * row + i]); return s / W / 3; };
+    const smooth = y => { let s = 0; for (let i = 4; i < row; i++) if (i % 4 < 3) s += Math.abs(d[y * row + i] - d[y * row + i - 4]); return s / W / 3; };
+    let best = 0, at = 0;
+    for (let y = 24; y < 230; y++) { const s = Math.min(Math.max(step(y), step(y + 1)), Math.max(step(H - y), step(H - y - 1))); if (s > best) { best = s; at = y; } }
+    const plain = at && [.25, .5, .75].every(k => smooth(Math.round(at * k)) < 5 && smooth(H - 1 - Math.round(at * k)) < 5);
+    return best > 7 && plain ? `400/${H - 2 * at - 4}` : '5/7';
+  }
+  document.addEventListener('load', e => {
+    const i = e.target;
+    if (!i.matches?.('img.wd-cover') || !i.src.startsWith('data:') || shapes.has(i.src)) return;
+    try { shapes.set(i.src, shape(i)); i.style.aspectRatio = shapes.get(i.src); } catch { /* it stays a standing cover */ }
+  }, true);
+  document.addEventListener('error', e => {
+    const i = e.target;
+    if (!i.dataset?.steam) return;
+    if (i.matches('.wd-logo')) return i.remove();
+    gone.add(+i.dataset.steam); i.closest('.wd').classList.remove('real');
+  }, true);
+
+  function playing(b) {
     const t = table(b), blocked = !out(b), left = b.hours && !b.times ? b.hours - b.at : 0;
-    return `<article class="hh${t ? ' board' : ''}" data-id="${b.id}" style="--avg:${Cover.tint(b)}">
-      <div class="hh-screen"><div class="hh-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
-        <div class="hh-in"><p class="lbl hh-by" dir="auto">${esc(t ? b.by : b.on || b.by)}</p><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'tk-ar')}
-          ${atBox(b)}${bar(b)}
-          <p class="prog-note">${airs(b) || (t ? [seats(b), b.duration && N(b.duration, 'minute')].filter(Boolean).join(' · ') : left > 0 ? S(`About ${N(left, 'hour')} left`, `باقي نحو ${N(left, 'hour')}`) : '')}</p>${b.links.length ? `<div class="acts icos">${linked(b)}</div>` : ''}</div></div>
-      <button type="button" class="hh-plus" data-act="plus" data-id="${b.id}" ${blocked ? 'disabled' : ''} aria-label="${esc(t ? S(`We played ${b.title} once more`, `لعبنا ${b.title} مرة أخرى`) : S(`I played ${b.title} for another hour`, `لعبت ${b.title} ساعة أخرى`))}">
-        ${t ? die(b.at % 6 || 6) : '<span class="stick" aria-hidden="true"><b dir="ltr">+1</b></span>'}<span class="lbl">${blocked ? S('Not out yet', 'لم تصدر بعد') : t ? S('We played', 'لعبنا') : S('1 hour', 'ساعة')}</span></button>
-      <div class="hh-keys">${ico('done', b, ...(t ? ['Move to What I played', 'انقلها إلى ما لعبته'] : ['Finished it', 'أنهيتها']), 'check')}${ico('pause', b, 'Put on hold', 'أوقفها مؤقتًا', 'pause')}${ico('drop', b, 'Drop it', 'اتركها', 'cross')}${mover(b)}</div></article>`;
+    const note = airs(b) || (t ? [seats(b), b.duration && N(b.duration, 'minute')].filter(Boolean).join(' · ') : left > 0 ? S(`About ${N(left, 'hour')} left`, `باقي نحو ${N(left, 'hour')}`) : '');
+    return `<article class="hh" data-id="${b.id}">${wide(b, true)}
+      <div class="hh-head"><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'tk-ar')}<p class="prog-note" dir="auto">${esc(t ? b.by : b.on || b.by)}</p></div>
+      <div class="hh-run"><div class="hh-at">${atBox(b)}${note ? `<p class="prog-note">${note}</p>` : ''}</div>${bar(b)}</div>
+      <div class="hh-acts"><button type="button" class="btn solid" data-act="plus" data-id="${b.id}" ${blocked ? 'disabled' : ''} aria-label="${esc(t ? S(`We played ${b.title} once more`, `لعبنا ${b.title} مرة أخرى`) : S(`I played ${b.title} for another hour`, `لعبت ${b.title} ساعة أخرى`))}">${blocked ? S('Not out yet', 'لم تصدر بعد') : t ? S('We played again', 'لعبناها مرة أخرى') : S('Played an hour', 'لعبت ساعة')}</button>
+        <div class="acts icos">${ico('done', b, ...(t ? ['Move to What I played', 'انقلها إلى ما لعبته'] : ['Finished it', 'أنهيتها']), 'check')}${ico('pause', b, 'Put on hold', 'أوقفها مؤقتًا', 'pause')}${ico('drop', b, 'Drop it', 'اتركها', 'cross')}${linked(b)}${mover(b)}</div></div></article>`;
   }
 
-  // Want to play: collectible cards. How soon it is wanted is the card's rarity: gold, silver, or plain.
-  const KINDS = { pc: 'screen', console: 'pad', mobile: 'phone', table: 'dice' };
-  const stat = (n, en, ar) => n ? `<div><dt>${S(en, ar)}</dt><dd dir="ltr">${n}</dd></div>` : '';
-  const stats4 = b => { const lo = b.min || b.max, hi = b.max || b.min, html = stat(hi && (lo === hi ? hi : `${lo}–${hi}`), 'Players', 'لاعبون') + stat(b.hours, 'Hours', 'ساعات') + stat(table(b) && b.duration, 'Minutes', 'دقائق') + stat(b.wd && !table(b) && b.community, 'Critics', 'النقاد') + stat(b.year, 'Year', 'السنة'); return html && `<dl class="mc-stats">${html}</dl>`; };
-  function badge(b) {
-    const g = groups(b);
-    return `<p class="mc-kind lbl">${g.map(k => glyph(KINDS[k])).join('')}<span>${g.length === 1 ? S(...GROUPS[g[0]]) : g.length ? '' : format(b)}</span>${b.level ? `<em>${S(...LEVELS[rank(b)].slice(1))}</em>` : ''}</p>`;
-  }
+  // Want to play: the picture a game has in a shop, as wide as it is there, with what helps to choose under it.
+  const brief = b => [table(b) && seats(b), table(b) ? b.duration && N(b.duration, 'minute') : b.hours && N(b.hours, 'hour'), b.year].filter(Boolean).join(' · ');
   const wanted = () => list.filter(b => b.status === 'want' && (wantFilter === 'all' || (GROUPS[wantFilter] ? inGroup(wantFilter)(b) : wantFilter === 'own' ? b.own : wantFilter === 'buy' ? !b.own : b.level === wantFilter.slice(1))));
   function drawWant() {
     const all = list.filter(on('want'));
@@ -205,9 +228,8 @@
     const full = wanted().sort((a, b) => b.top - a.top || rank(a) - rank(b) || newest(a, b)), some = wantAll || full.length <= 30 ? full : full.slice(0, 24);
     put('b-want', !all.length ? empty(S('Games you want to play go here.', 'هنا ما تريد أن تلعبه.'), 'want', 'Add a game to play', 'أضف لعبة تريدها')
       : `<div class="want-top"><div class="chips" role="group" aria-label="${S('Show', 'اعرض')}">${tabs.map(([k, en, ar, n]) => chip('wanttab', k, en, ar, n, k === wantFilter)).join('')}</div>${full.length > 1 ? `<button class="btn solid" data-act="lucky">${glyph('dice')}<span>${L('Pick one for me', 'اختر لي')}</span></button>` : ''}</div>
-      <div class="mc-grid">${some.map(b => `<article class="mc ${b.level}" data-id="${b.id}" style="--avg:${Cover.tint(b)}">${badge(b)}
-        <div class="mc-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
-        <h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'mc-ar')}<p class="prog-note" dir="auto">${[b.by, !table(b) && onWhat(b)].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' · ')}</p>${airs(b) ? `<p class="prog-note mc-when">${airs(b)}</p>` : ''}${stats4(b)}
+      <div class="mc-grid">${some.map(b => `<article class="mc" data-id="${b.id}">${wide(b)}${b.level ? `<p class="mc-when ${b.level}">${S(...LEVELS[rank(b)].slice(1))}</p>` : ''}
+        <h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'mc-ar')}<p class="prog-note" dir="auto">${[b.by, !table(b) && onWhat(b)].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' · ')}</p><p class="prog-note">${airs(b) || brief(b)}</p>
         <div class="acts icos">${ico('start', b, 'Start playing', 'ابدأ اللعب', 'play', 'solid')}${ico('done', b, 'I already played it', 'لعبتها من قبل', 'check')}${ico('own', b, ...(b.own ? ['You own it', 'تملكها', 'owned'] : ['I own it', 'أملكها', 'box']))}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزلها من التالية', 'starred'] : ['Up next', 'التالية', 'star']))}
           <span class="ico i-flag ${b.level}" data-tip="${esc(b.level ? tip(...LEVELS[rank(b)].slice(1)) : tip('How soon', 'متى'))}"><select data-level data-id="${b.id}" aria-label="${esc(S(`How soon you want to play ${b.title}`, `متى تريد أن تلعب ${b.title}`))}">${LEVELS.map(([k, en, ar]) => `<option value="${k}"${k === b.level ? ' selected' : ''}>${esc(tip(en, ar))}</option>`).join('')}</select></span>${linked(b)}${mover(b)}</div></article>`).join('')}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
   }
@@ -701,9 +723,7 @@
     look: (b, el) => look(b.id, (el.closest('li, article, .rr-book, .fx-book') || el).querySelector('.cov')?.getBoundingClientRect()),
     pick, edit: b => openForm(b),
     start: b => move(b, 'playing'), done: b => move(b, 'done'), pause: b => move(b, 'paused'), drop: b => move(b, 'dropped'), want: b => move(b, 'want'),
-    // The stick clicks, or the die rolls, before the number changes.
     plus: async (b, el) => {
-      if (el.matches('.hh-plus')) { if (el.classList.contains('hit')) return; el.classList.add('hit'); if (!calm.matches) await wait(table(b) ? 520 : 300); b = byId(b.id); if (!b) return; }
       return reach(b, b.at + 1);
     },
     status: (b, el) => b.status === el.dataset.v ? null : move(b, el.dataset.v),
@@ -763,13 +783,6 @@
   $('menu').querySelectorAll('[data-ui]').forEach(x => x.setAttribute('aria-pressed', x.dataset.ui === I18N.mode));
   if (localStorage.getItem('games-colours') !== 'print') { document.documentElement.classList.add('true-colours'); $('colours').setAttribute('aria-pressed', true); }
 
-  // Light slides over a wanted card with the pointer.
-  $('b-want').addEventListener('pointermove', e => {
-    const c = e.target.closest('.mc');
-    if (!c || e.pointerType === 'touch') return;
-    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    for (const [k, v] of [['--gx', x * 100 + '%'], ['--gy', y * 100 + '%'], ['--ry', (x - .5) * 13 + 'deg'], ['--rx', (.5 - y) * 9 + 'deg']]) c.style.setProperty(k, v);
-  });
   // Cases on the shelf lean toward the pointer.
   $('b-played').addEventListener('pointermove', e => {
     const b = e.target.closest('.rr-book');
