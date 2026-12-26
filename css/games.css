@@ -1,10 +1,12 @@
-/* What this site adds to the books site's look: tickets, tilted cards, the opened game. Loaded last. */
+/* What this site adds to the books site's look: consoles and boards, collectible cards, the opened game. Loaded last. */
 html:not([data-ui=mixed]) .both-only { display: none !important; }
 .top-acts .btn { gap: 0; }
 .i-play { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M7 4.500v15l12-7.500z'/%3E%3C/svg%3E"); }
 .i-pause { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.200' stroke-linecap='round'%3E%3Cpath d='M8.500 5v14M15.500 5v14'/%3E%3C/svg%3E"); }
 .i-heart { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 20C5 15 3 12 3 8.800A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 9 1.800C21 12 19 15 12 20z'/%3E%3C/svg%3E"); }
 .i-hearted { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20C5 15 3 12 3 8.800A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 9 1.800C21 12 19 15 12 20z'/%3E%3C/svg%3E"); }
+.i-screen { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v11H3zM9 20h6M12 16v4'/%3E%3C/svg%3E"); }
+.i-phone { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h10v18H7zM11 18h2'/%3E%3C/svg%3E"); }
 .i-pad { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10a5 5 0 0 1 5 5.500c0 3-1 5.500-3 5.500-1.800 0-2.500-3-4-3H9c-1.500 0-2.200 3-4 3-2 0-3-2.500-3-5.500A5 5 0 0 1 7 7zM8 9.800v3.400M6.300 11.500h3.400M16 11.500h.01'/%3E%3C/svg%3E"); }
 .i-link { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5M19 5l-8 8M11 6H5v13h13v-6'/%3E%3C/svg%3E"); }
 .i-box { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'/%3E%3C/svg%3E"); }
@@ -19,24 +21,31 @@ html:not([data-ui=mixed]) .both-only { display: none !important; }
 /* The section menu on a phone: the open section shows its name in the site's language. */
 @media (max-width: 767px) { .m-menu .tabs a[aria-current]::after { content: attr(data-n) / ""; } }
 
-/* ---------- Playing: tickets with a stub to tear off ("Cinema Ticket", Templates pro) ---------- */
-.tk-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 580px)); justify-content: center; gap: 34px 30px; }
-.tk { --cut: 11px; --stub: 122px; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); filter: drop-shadow(0 16px 18px rgba(20,16,10,.17)); }
-.tk-main, .tk-stub { background: var(--sheet); }
-/* Half circles punched where the two parts meet. */
-.tk-main { display: grid; grid-template-columns: 146px minmax(0, 1fr); gap: 20px; padding: 16px 18px 16px 16px; border-radius: 14px 0 0 14px;
-  mask: radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat; }
-.tk-pic { position: relative; align-self: center; aspect-ratio: 5/7; cursor: pointer; transition: transform .5s var(--ease); }
-.tk-pic:hover { transform: rotate(-2.500deg); }
-.tk-in { display: grid; gap: 9px; align-content: center; min-width: 0; }
-.tk-by { color: var(--muted); line-height: 1.4; }
-.tk h3 { font: 700 23px/1.25 var(--serif); overflow-wrap: anywhere; }
-.tk h3 .plain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.tk-ar { margin: -5px 0 0; font: 600 20px/1.25 var(--serif); color: var(--soft-ink); text-align: left; overflow-wrap: anywhere; }
+/* ---------- Playing: a handheld console for each video game, a board with a die for each table game ---------- */
+.hh-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 575px)); justify-content: center; gap: 36px 30px; }
+.hh { --shell: oklch(from var(--avg) .44 min(c, .12) h); --deep: oklch(from var(--avg) .27 min(c, .08) h); direction: ltr;
+  display: grid; grid-template-columns: 100px minmax(0, 1fr) 124px; grid-template-areas: "plus screen keys"; align-items: center; padding: 13px 0; border-radius: 64px;
+  background: linear-gradient(rgba(255,255,255,.16), #0000 34%, rgba(0,0,0,.16)) var(--shell);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.3), inset 0 -4px 5px rgba(0,0,0,.28), 0 20px 26px -12px rgba(20,16,10,.42); }
+.hh-screen { grid-area: screen; align-self: stretch; display: grid; grid-template-columns: 106px minmax(0, 1fr); gap: 15px; padding: 14px; border-radius: 13px; color: #F1EEE6;
+  background: repeating-linear-gradient(rgba(255,255,255,.028) 0 1px, #0000 0 3px) #161613; box-shadow: 0 0 0 5px #0b0b0a, 0 0 0 6px rgba(255,255,255,.13); }
+.hh-pic { position: relative; align-self: center; aspect-ratio: 5/7; cursor: pointer; }
+.hh-in { display: grid; gap: 7px; align-content: center; min-width: 0; min-height: 150px; }
+.hh-by { color: rgba(241,238,230,.68); line-height: 1.4; }
+html[dir=rtl] .hh-in { direction: rtl; }
+.hh h3 { font: 700 21px/1.22 var(--serif); overflow-wrap: anywhere; }
+.hh .tk-ar { color: rgba(241,238,230,.75); margin-top: -4px; font-size: 16px; }
+.hh .prog-note { color: rgba(241,238,230,.75); }
+.hh .prog-note:empty { display: none; }
+.hh .tk-ep { flex-wrap: wrap; gap: 2px 10px; }
+.hh .tk-ep i { color: rgba(241,238,230,.68); }
+.hh .tk-ep input { color: inherit; border-color: rgba(241,238,230,.4); }
+.hh .tk-ep input:is(:hover, :focus) { border-color: currentColor; }
+.hh .prog-bar { background: rgba(241,238,230,.2); }
+.hh .prog-bar i { background: #F1EEE6; }
+/* The hours reached, in the opened game too. */
+.tk-ar { font: 600 20px/1.25 var(--serif); color: var(--soft-ink); text-align: left; overflow-wrap: anywhere; }
 html[dir=rtl] .tk-ar { text-align: right; }
-.tk .prog-note:empty { display: none; }
-.tk .icos { margin-top: 3px; gap: 6px; }
-.tk .ico { width: 35px; height: 35px; }
 .tk-ep { display: flex; align-items: baseline; gap: 12px; }
 .tk-ep > span:last-child { display: inline-flex; align-items: baseline; gap: 7px; }
 .tk-ep i { font: 600 15px/1 var(--sans); color: var(--muted); }
@@ -46,33 +55,50 @@ html[dir=rtl] .tk-ar { text-align: right; }
 .prog-bar i { border-radius: 0; }
 /* Up to 26 hours, one block each. */
 .prog-bar.cells { mask: repeating-linear-gradient(to right, #000 0 calc(100% / var(--n) - 2px), #0000 0 calc(100% / var(--n))); border-radius: 0; }
-.tk-stub { position: relative; display: grid; justify-items: center; align-content: center; gap: 7px; padding: 16px 10px; border: 0; border-radius: 0 14px 14px 0; color: var(--ink); text-align: center; transition: background-color .18s, color .18s;
-  mask: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat; }
-.tk-stub::before { content: ""; position: absolute; inset-block: 16px; left: 0; border-left: 1.500px dashed rgba(20,20,20,.4); }
-.tk-stub b { font: 600 46px/1 var(--sans); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.tk-stub .gl { width: 42px; height: 42px; }
-.tk-stub .lbl { line-height: 1.4; }
-.tk-code { width: 72px; height: 24px; margin-top: 8px; background: repeating-linear-gradient(90deg, currentColor 0 1px, #0000 0 3px, currentColor 0 6px, #0000 0 8px, currentColor 0 9px, #0000 0 11px); opacity: .8; }
-.tk-stub:enabled:hover { background: var(--ink); color: #fff; }
-.tk-stub:disabled { color: var(--muted); }
-.tk-stub:disabled .tk-code { opacity: .3; }
-.tk-stub:focus-visible { outline-offset: -5px; }
-.tk-stub.torn { pointer-events: none; animation: tear .38s cubic-bezier(.4,0,.8,.6) forwards; transform-origin: 0 100%; }
-@keyframes tear { 30% { transform: rotate(5deg) translateX(5px); opacity: 1; } to { transform: rotate(20deg) translate(44px, 74px); opacity: 0; } }
-html[dir=rtl] .tk { direction: ltr; }
-html[dir=rtl] :is(.tk-in, .tk-stub) { direction: rtl; }
+
+/* The stick */
+.hh-plus { grid-area: plus; justify-self: center; display: grid; justify-items: center; gap: 10px; padding: 6px 4px; border: 0; border-radius: 16px; background: none; color: #fff; }
+.hh-plus .lbl { line-height: 1.3; text-align: center; color: #fff; }
+.stick { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: radial-gradient(circle, #34332e 0 56%, #1b1a17 58% 100%); box-shadow: 0 0 0 5px var(--deep), 0 0 0 6px rgba(255,255,255,.16), inset 0 2px 2px rgba(255,255,255,.2), 0 7px 9px rgba(0,0,0,.4); transition: transform .16s var(--ease), box-shadow .16s; }
+.stick b { font: 700 23px/1 var(--sans); letter-spacing: -.03em; color: #F1EEE6; }
+.hh-plus:enabled:hover .stick { transform: translateY(-3px); }
+.hh-plus:enabled:active .stick, .hit .stick { transform: scale(.9); box-shadow: 0 0 0 5px var(--deep), 0 0 0 6px rgba(255,255,255,.16), inset 0 2px 5px rgba(0,0,0,.6); }
+.hh-plus:disabled :is(.stick, .die) { opacity: .45; }
+.hh-plus:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+/* The four buttons */
+.hh-keys { grid-area: keys; justify-self: center; display: grid; grid-template: repeat(3, 35px) / repeat(3, 35px); }
+.hh-keys > :nth-child(1) { grid-area: 1/2; }
+.hh-keys > :nth-child(2) { grid-area: 2/1; }
+.hh-keys > :nth-child(3) { grid-area: 2/3; }
+.hh-keys > :nth-child(4) { grid-area: 3/2; }
+.hh .hh-keys .ico, .m-menu .hh .hh-keys .ico { width: 37px; height: 37px; margin: -1px; border: 0; border-radius: 50%; background: #1f1e1a; color: #F1EEE6; box-shadow: inset 0 2px 1px rgba(255,255,255,.2), 0 3px 0 var(--deep), 0 5px 7px rgba(0,0,0,.35); transition: transform .12s, background-color .15s, color .15s; }
+.hh .hh-keys .ico:hover, .m-menu .hh .hh-keys .ico:hover { background: #F1EEE6; color: #141414; }
+.hh .hh-keys .ico:active { transform: translateY(3px); }
+.hh .hh-keys .ico:focus-visible, .hh .hh-keys .ico:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* The board: squares run round its edge, and the game's card lies in the middle. */
+.hh.board { padding: 13px 0; border: 14px solid #0000; border-radius: 9px; background: linear-gradient(rgba(255,255,255,.07), rgba(0,0,0,.09)) padding-box, linear-gradient(var(--shell), var(--shell)) padding-box, repeating-conic-gradient(var(--deep) 0 25%, #E4D9C2 0 50%) 0 0 / 28px 28px round border-box;
+  box-shadow: 0 0 0 2px var(--deep), 0 20px 26px -12px rgba(20,16,10,.42); }
+.hh.board { grid-template-columns: 92px minmax(0, 1fr) 118px; }
+.board .hh-screen { color: var(--ink); background: var(--sheet); border-radius: 6px; box-shadow: 0 5px 12px -3px rgba(0,0,0,.45); }
+.board :is(.hh-by, .prog-note, .tk-ar) { color: var(--muted); }
+.board .tk-ep input { border-color: var(--line); }
+.die { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; width: 58px; height: 58px; padding: 9px; border-radius: 13px; background: linear-gradient(145deg, #FBF8F0, #DDD3BF); box-shadow: inset 0 -3px 3px rgba(90,70,40,.28), 0 8px 11px -2px rgba(0,0,0,.45); rotate: -8deg; transition: rotate .25s var(--ease), translate .25s var(--ease); }
+.die i { width: 10px; height: 10px; border-radius: 50%; background: #1d1b18; }
+.hh-plus:enabled:hover .die { rotate: 6deg; translate: 0 -4px; }
+.hit .die { animation: roll .52s cubic-bezier(.3,.6,.4,1); }
+@keyframes roll { 35% { transform: translateY(-26px) rotate(170deg) scale(1.08); } 70% { transform: translateY(0) rotate(320deg); } 84% { transform: translateY(-6px) rotate(345deg); } to { transform: rotate(360deg); } }
+
+/* On a phone it is held upright: the screen above, the buttons below. */
 @media (max-width: 560px) {
-  .tk { --stub: 86px; }
-  .tk-main { grid-template-columns: 84px minmax(0, 1fr); gap: 13px; padding: 13px 12px; }
-  .tk-pic { align-self: start; }
-  .tk h3 { font-size: 19px; }
-  .tk-ep input { font-size: 23px; }
-  .tk-stub { padding-inline: 5px; }
-  .tk-stub b { font-size: 34px; }
-  .tk-code { width: 54px; }
-  .m-menu .tk .icos { gap: 4px; }
-  .tk .ico { width: 34px; height: 34px; }
+  .hh, .hh.board { grid-template: "screen screen" auto "plus keys" auto / 1fr 1fr; gap: 16px 0; padding: 17px 17px 20px; border-radius: 20px 20px 74px 20px; }
+  .hh.board { padding: 14px 12px 16px; border-radius: 9px; }
+  .hh-screen { grid-template-columns: 96px minmax(0, 1fr); gap: 13px; padding: 12px; }
+  .hh-in { min-height: 134px; }
+  .hh h3 { font-size: 19px; }
+  .hh .tk-ep input { font-size: 24px; }
 }
+@media (prefers-reduced-motion: reduce) { .hit .die { animation: none; } }
 /* Coming out soon */
 .wk { margin-top: 60px; }
 .wk .mg-h { text-align: center; }
@@ -88,30 +114,46 @@ html[dir=rtl] :is(.tk-in, .tk-stub) { direction: rtl; }
 .s3-ar { margin-top: -5px; font: 600 24px/1.3 var(--serif); color: var(--soft-ink); }
 @media (max-width: 767px) { .s3-ar { font-size: 20px; } .tk-ar { font-size: 17px; } }
 
-/* ---------- Want to play: tilted cards with a dotted edge ("Manga Reading List", Templates pro) ---------- */
+/* ---------- Want to play: collectible cards ---------- */
 .want-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 40px; }
-.mc-grid { display: grid; gap: 34px 26px; grid-template-columns: repeat(auto-fill, minmax(min(208px, 44%), 1fr)); }
-.mc { --deg: .8deg; --paper-c: oklch(from var(--avg) .29 min(c, .065) h); --dot: oklch(from var(--avg) .39 min(c, .07) h); color: #F4F2ED; display: flex; flex-direction: column; gap: 7px; padding: 7px 7px 13px; border-radius: 9px; rotate: var(--deg);
-  background: radial-gradient(var(--dot) 1px, #0000 0) center / 7px 7px var(--paper-c); box-shadow: 1px 1px var(--paper), 5px 5px var(--dot); transition: rotate .15s ease-in-out, transform .15s ease-in-out, box-shadow .15s ease-in-out; }
-.mc:nth-child(2n) { --deg: -.8deg; }
-.mc:nth-child(3n) { --deg: .6deg; }
-.mc:nth-child(4n+2) { --deg: -1deg; }
-.mc:nth-child(5n) { --deg: .9deg; }
-.mc:is(:hover, .lit) { rotate: 0deg; transform: translateY(-9px); box-shadow: 1px 1px var(--paper), 9px 9px var(--dot); }
+.mc-grid { display: grid; gap: 34px 26px; grid-template-columns: repeat(auto-fill, minmax(min(218px, 44%), 1fr)); }
+/* The frame is the game's own colour; gold for right away, silver for soon. */
+.mc { --edge-c: oklch(from var(--avg) .5 min(c, .11) h); --lit-c: oklch(from var(--avg) .68 min(c, .1) h); --in: oklch(from var(--avg) .25 min(c, .05) h);
+  position: relative; display: flex; flex-direction: column; gap: 7px; padding: 9px 9px 13px; border: 9px solid #0000; border-radius: 17px; color: #F4F2ED;
+  background: radial-gradient(130% 60% at 50% 0, rgba(255,255,255,.1), #0000) padding-box, linear-gradient(var(--in), var(--in)) padding-box, linear-gradient(135deg, var(--lit-c), var(--edge-c) 30%, var(--lit-c) 52%, var(--edge-c) 74%, var(--lit-c)) border-box;
+  box-shadow: 0 0 0 1px rgba(20,16,10,.35), 0 15px 22px -12px rgba(20,16,10,.5); transition: transform .22s ease-out, box-shadow .22s; }
+.mc.now { --edge-c: #A87A1C; --lit-c: #F5DC8C; }
+.mc.soon { --edge-c: #85888C; --lit-c: #F1F2F3; }
+.mc:is(:hover, .lit) { transform: perspective(900px) translateY(-9px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 0 0 1px rgba(20,16,10,.35), 0 30px 36px -18px rgba(20,16,10,.6); }
 .mc.lit { outline: 3px solid var(--ink); outline-offset: 3px; }
-.mc-pic { position: relative; aspect-ratio: 5/7; cursor: pointer; }
-.mc-pic .cov { border-radius: 5px; }
-.mc h3 { margin: 5px 7px 0; font: 700 19px/1.25 var(--serif); overflow-wrap: anywhere; }
+/* The shine, over everything but the buttons */
+.mc::after { content: ""; position: absolute; inset: -9px; border-radius: 17px; pointer-events: none; opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 20%), rgba(255,255,255,.95), #0000 46%), linear-gradient(115deg, #0000 28%, rgba(255,214,120,.75) 40%, rgba(140,235,205,.75) 50%, rgba(165,175,255,.75) 60%, #0000 72%) var(--gx, 50%) 0 / 220% 100%; }
+.mc:hover::after { opacity: .75; }
+.mc-kind { display: flex; align-items: center; gap: 6px; min-height: 20px; margin: 0 3px; }
+.mc .mc-kind { color: #F4F2ED; }
+.mc-kind .gl { width: 17px; height: 17px; flex: none; }
+.mc-kind em { margin-inline-start: auto; padding: 3px 9px; border-radius: 99px; font-style: normal; color: #1a1712; background: linear-gradient(135deg, var(--lit-c), var(--edge-c) 160%); }
+.mc-pic { position: relative; aspect-ratio: 5/7; cursor: pointer; box-shadow: 0 0 0 2px var(--edge-c), 0 0 0 3px rgba(0,0,0,.4); border-radius: 4px; }
+.mc-pic .cov { border-radius: 4px; }
+.mc h3 { margin: 7px 4px 0; font: 700 19px/1.25 var(--serif); overflow-wrap: anywhere; }
 .mc h3 .plain { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-.mc-ar { margin: 0 7px; font: 600 19px/1.25 var(--serif); overflow-wrap: anywhere; }
-.mc :is(.prog-note, .lbl) { margin-inline: 7px; color: rgba(244,242,237,.78); }
-.mc .icos { margin: auto 5px 0; padding-top: 5px; gap: 5px; }
+.mc-ar { margin: 0 4px; font: 600 19px/1.25 var(--serif); overflow-wrap: anywhere; }
+.mc .prog-note { margin-inline: 4px; color: rgba(244,242,237,.78); }
+.mc .mc-when { color: #F4F2ED; font-weight: 600; }
+.mc-stats { display: flex; gap: 1px; margin: auto 0 0; padding-top: 4px; }
+.mc-stats > div { flex: 1; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 7px 3px 6px; text-align: center; background: rgba(244,242,237,.09); }
+.mc-stats > :first-child { border-start-start-radius: 7px; border-end-start-radius: 7px; }
+.mc-stats > :last-child { border-start-end-radius: 7px; border-end-end-radius: 7px; }
+.mc-stats dd { margin: 0; font: 700 15px/1.1 var(--sans); font-variant-numeric: tabular-nums; }
+.mc-stats dt { font: 500 10.5px/1.2 var(--sans); color: rgba(244,242,237,.75); }
+.mc .icos { display: grid; grid-template-columns: repeat(3, 34px); margin: 0; padding-top: 5px; gap: 6px 12px; justify-content: center; }
 .mc .ico { width: 34px; height: 34px; }
 .mc .ico::before { width: 17px; height: 17px; }
 .m-menu .mc .ico { background: rgba(244,242,237,.1); border-color: rgba(244,242,237,.3); color: #F4F2ED; box-shadow: none; }
 .m-menu .mc .ico:is(.solid, .i-starred, .soon, :hover) { background: #F4F2ED; border-color: #F4F2ED; color: #141414; }
-.m-menu .mc .ico.now { background: var(--stop); border-color: var(--stop); color: #fff; }
-@media (max-width: 560px) { .mc-grid { gap: 24px 16px; } .mc h3 { font-size: 16px; } .mc .prog-note { font-size: 11.500px; } .want-top { justify-content: center; } }
+.m-menu .mc .ico.now { background: #F5DC8C; border-color: #F5DC8C; color: #141414; }
+@media (max-width: 560px) { .mc-grid { gap: 22px 12px; } .mc { border-width: 6px; padding: 7px 6px 10px; border-radius: 13px; } .mc::after { inset: -6px; border-radius: 13px; } .mc h3 { font-size: 16px; } .mc .prog-note { font-size: 11.500px; } .mc-kind em { padding-inline: 7px; } .mc-kind:has(em) span { display: none; } .want-top { justify-content: center; } }
 
 /* ---------- What I played, on hold ---------- */
 /* Each name under its cover, below the board. */
@@ -200,6 +242,5 @@ html[dir=rtl] .look.tall .look-top .box { right: 16px; }
 .rr-marks .full { top: auto; bottom: 10%; border-radius: 12px; padding-inline: 7px; font-size: 10.5px; }
 .rr-book.lit { z-index: 3; outline: 3px solid var(--ink); outline-offset: 3px; }
 .room-tools #tonight { margin-inline-start: auto; }
-.tk-stub b { direction: ltr; }
 .pg-marks .prog-bar + .togs, .pg-marks .tk-ep + .togs { margin-top: 12px; }
 @media (max-width: 767px) { .room-tools #tonight { margin-inline: auto; } }

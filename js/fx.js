@@ -21,7 +21,7 @@
   }));
   let opened = false;
   const start = () => { if (!opened) { opened = true; play(); } };
-  addEventListener('drawn', () => { eye.disconnect(); document.querySelectorAll('.tk, .mc, .rr-book, .fx-book').forEach(el => eye.observe(el)); start(); });
+  addEventListener('drawn', () => { eye.disconnect(); document.querySelectorAll('.hh, .mc, .rr-book, .fx-book').forEach(el => eye.observe(el)); start(); });
   setTimeout(start, 4000);               // if the list can't be loaded, the page still has to say so
   $('tabs').addEventListener('click', e => {
     const a = e.target.closest('a'), all = [...$('tabs').querySelectorAll('a')];

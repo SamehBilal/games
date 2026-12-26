@@ -1,7 +1,7 @@
 // The page works offline. Its own files come from the network when there is one, so an update shows at once, and from the
 // copy kept here when there isn't. Fonts and pictures never change under one name, so the kept copy comes first.
 // The books, anime and screen sites are on the same address: only caches named "my-games-" are this site's.
-const CACHE = 'my-games-1';
+const CACHE = 'my-games-2';
 const FILES = ['./', 'manifest.webmanifest', 'css/app.css', 'css/templates.css', 'css/midad.css', 'css/capsule.css', 'css/reports.css', 'css/games.css',
   ...['i18n', 'match', 'store', 'cover', 'shelf3d', 'sources', 'import', 'mygames', 'samples', 'fx', 'app', 'reports', 'pwa'].map(f => `js/${f}.js`),
   'assets/icons/icon.svg', 'assets/print/worn.webp',
