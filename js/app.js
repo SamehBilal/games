@@ -155,13 +155,15 @@
   }
   EXAMPLES.forEach(b => { b.cover = ''; });
 
-  // Playing: the game's own wide artwork with its logo on it, and what was played below, as on a game's page in Steam.
+  // Playing: one game fills the stage with its own artwork and logo, as on a console's home screen. The others wait in the row below it.
+  let staged = null, entering = false;
   function drawPlaying() {
     const all = list.filter(on('playing')).sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
     const soon = list.filter(b => ['playing', 'want'].includes(b.status) && !out(b) && !b.near && b.nextAt * 1000 < Date.now() + 60 * 864e5).sort((a, b) => a.nextAt - b.nextAt);
     const coming = soon.length ? `<div class="wk"><h3 class="mg-h">${L('Out in the next two months', 'تصدر خلال شهرين')}</h3><ul>${soon.map(b => `<li><button data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${esc(b.title)}</b><em>${esc(onWhat(b))}</em><em>${at(b, { weekday: 'long', day: 'numeric', month: 'long' })}</em></span></button></li>`).join('')}</ul></div>` : '';
+    const now = all.find(b => b.id === staged) || all[0];
     put('b-playing', !all.length ? empty(S('What you’re playing goes here, with the hours you put in.', 'هنا ما تلعبه الآن مع ساعات اللعب.'), 'playing', 'Add what I’m playing', 'أضف ما ألعبه') + coming
-      : stats() + `<div class="hh-list">${all.map(playing).join('')}</div>` + coming);
+      : stats() + playing(now) + (all.length > 1 ? `<div class="st-row" role="group" aria-label="${S('Games you are playing', 'ما تلعبه الآن')}">${all.map(b => tile(b, b === now)).join('')}</div>` : '') + coming);
   }
   function stats() {
     const daily = new Map(), back = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
@@ -177,11 +179,19 @@
   const atBox = b => `<label class="tk-ep"><span class="lbl">${table(b) ? L('Times played', 'مرات اللعب') : L('Hours', 'الساعات')}</span><span><input data-at data-id="${b.id}" value="${b.at}" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${esc(table(b) ? S(`How many times you played ${b.title}`, `كم مرة لعبت ${b.title}`) : S(`Hours you played ${b.title}`, `ساعات لعبك في ${b.title}`))}">${b.hours ? `<i>/ ${b.hours}</i>` : ''}</span></label>`;
   // The wide artwork comes from Steam. A game that isn't there, or a page without internet, has its cover on a backdrop made of itself.
   const STEAM = 'https://cdn.cloudflare.steamstatic.com/steam/apps/', gone = new Set(), shapes = new Map();
-  function wide(b, hero) {
-    const real = b.steam && !gone.has(b.steam), pic = (file, cls) => `<img class="${cls}" src="${STEAM}${b.steam}/${file}" data-steam="${b.steam}" alt="" loading="lazy" decoding="async" draggable="false">`;
+  const pic = (b, file, cls) => `<img class="${cls}" src="${STEAM}${b.steam}/${file}" data-steam="${b.steam}" alt="" loading="lazy" decoding="async" draggable="false">`;
+  const real = b => b.steam && !gone.has(b.steam);
+  // With its logo on the picture a game's name isn't written again, only read out.
+  function wide(b) {
     const own = b.cover ? `<img class="wd-back" src="${esc(b.cover)}" alt="" draggable="false"><img class="wd-cover" src="${esc(b.cover)}" alt="" draggable="false"${shapes.has(b.cover) ? ` style="aspect-ratio:${shapes.get(b.cover)}"` : ''}>` : `<span class="wd-cover">${Cover.html(b)}</span>`;
-    return `<div class="wd${hero ? ' hero' : ''}${real ? ' real' : ''}" style="--avg:${Cover.tint(b)}" data-act="look" data-id="${b.id}" aria-hidden="true">${real ? hero ? pic('library_hero.jpg', 'wd-art') + pic('logo.png', 'wd-logo') : pic('header.jpg', 'wd-art') : ''}<span class="wd-own">${own}</span></div>`;
+    return `<div class="wd${real(b) ? ' real' : ''}" style="--avg:${Cover.tint(b)}" data-act="look" data-id="${b.id}" aria-hidden="true">${real(b) ? pic(b, 'library_hero.jpg', 'wd-art') + pic(b, 'logo.png', 'wd-logo') : ''}<span class="wd-own">${own}</span></div>`;
   }
+  document.addEventListener('error', e => {
+    const i = e.target, w = i.dataset?.steam && i.closest('.wd');
+    if (!w) return;
+    if (i.matches('.wd-logo')) { w.classList.add('unnamed'); return i.remove(); }
+    gone.add(+i.dataset.steam); w.classList.remove('real');
+  }, true);
   // A square box or a photo was stored standing on a case in its own colours (see fromBlob). Here only the picture itself is shown:
   // its two edges are the strongest pair of lines at the same distance from the top and the bottom.
   function shape(img) {
@@ -201,26 +211,31 @@
     if (!i.matches?.('img.wd-cover') || !i.src.startsWith('data:') || shapes.has(i.src)) return;
     try { shapes.set(i.src, shape(i)); i.style.aspectRatio = shapes.get(i.src); } catch { /* it stays a standing cover */ }
   }, true);
-  document.addEventListener('error', e => {
-    const i = e.target;
-    if (!i.dataset?.steam) return;
-    if (i.matches('.wd-logo')) return i.remove();
-    gone.add(+i.dataset.steam); i.closest('.wd').classList.remove('real');
-  }, true);
 
   function playing(b) {
     const t = table(b), blocked = !out(b), left = b.hours && !b.times ? b.hours - b.at : 0;
     const note = airs(b) || (t ? [seats(b), b.duration && N(b.duration, 'minute')].filter(Boolean).join(' · ') : left > 0 ? S(`About ${N(left, 'hour')} left`, `باقي نحو ${N(left, 'hour')}`) : '');
-    return `<article class="hh" data-id="${b.id}">${wide(b, true)}
-      <div class="hh-head"><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'tk-ar')}<p class="prog-note" dir="auto">${esc(t ? b.by : b.on || b.by)}</p></div>
+    return `<article class="hh${entering ? ' enter' : ''}" data-id="${b.id}">${wide(b)}
+      <div class="hh-panel"><div class="hh-head"><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'tk-ar')}<p class="prog-note" dir="auto">${esc(t ? b.by : b.on || b.by)}</p></div>
       <div class="hh-run"><div class="hh-at">${atBox(b)}${note ? `<p class="prog-note">${note}</p>` : ''}</div>${bar(b)}</div>
       <div class="hh-acts"><button type="button" class="btn solid" data-act="plus" data-id="${b.id}" ${blocked ? 'disabled' : ''} aria-label="${esc(t ? S(`We played ${b.title} once more`, `لعبنا ${b.title} مرة أخرى`) : S(`I played ${b.title} for another hour`, `لعبت ${b.title} ساعة أخرى`))}">${blocked ? S('Not out yet', 'لم تصدر بعد') : t ? S('We played again', 'لعبناها مرة أخرى') : S('Played an hour', 'لعبت ساعة')}</button>
-        <div class="acts icos">${ico('done', b, ...(t ? ['Move to What I played', 'انقلها إلى ما لعبته'] : ['Finished it', 'أنهيتها']), 'check')}${ico('pause', b, 'Put on hold', 'أوقفها مؤقتًا', 'pause')}${ico('drop', b, 'Drop it', 'اتركها', 'cross')}${linked(b)}${mover(b)}</div></div></article>`;
+        <div class="acts icos">${ico('done', b, ...(t ? ['Move to What I played', 'انقلها إلى ما لعبته'] : ['Finished it', 'أنهيتها']), 'check')}${ico('pause', b, 'Put on hold', 'أوقفها مؤقتًا', 'pause')}${ico('drop', b, 'Drop it', 'اتركها', 'cross')}${linked(b)}${mover(b)}</div></div></div></article>`;
   }
+  const tile = (b, now) => `<button type="button" class="st" data-act="stage" data-id="${b.id}" aria-pressed="${now}"><span class="st-pic" aria-hidden="true">${b.cover ? `<img src="${esc(b.cover)}" alt="" draggable="false">` : Cover.html(b)}</span><span class="st-in"><b dir="auto">${esc(b.title)}</b><span>${N(b.at, table(b) ? 'play' : 'hour')}</span>${b.hours ? `<i class="st-bar"><i style="width:${part(b).toFixed(1)}%"></i></i>` : ''}</span></button>`;
 
-  // Want to play: the picture a game has in a shop, as wide as it is there, with what helps to choose under it.
+  // Want to play: a wall of artwork. The sooner a game is wanted, the bigger it hangs, and every row is filled from side to side.
+  const inRows = (l, n) => { const k = Math.ceil(l.length / n), out = []; for (let i = 0, a = 0; i < k; i++) { const m = Math.ceil((l.length - a) / (k - i)); out.push(l.slice(a, a += m)); } return out; };
+  function wall(l) {
+    let now = l.filter(b => b.level === 'now'); if (!now.length) now = l.slice(0, 2);
+    const rest = l.filter(b => !now.includes(b)), soon = rest.filter(b => b.level === 'soon');
+    return [['big', now, 2], ['mid', soon, 3], ['', rest.filter(b => !soon.includes(b)), 4]].flatMap(([size, some, n]) => inRows(some, n).map(r => `<div class="mc-row ${size}">${r.map(poster).join('')}</div>`)).join('');
+  }
   const brief = b => [table(b) && seats(b), table(b) ? b.duration && N(b.duration, 'minute') : b.hours && N(b.hours, 'hour'), b.year].filter(Boolean).join(' · ');
   const wanted = () => list.filter(b => b.status === 'want' && (wantFilter === 'all' || (GROUPS[wantFilter] ? inGroup(wantFilter)(b) : wantFilter === 'own' ? b.own : wantFilter === 'buy' ? !b.own : b.level === wantFilter.slice(1))));
+  const poster = b => `<article class="mc" data-id="${b.id}">${wide(b)}${b.level ? `<p class="mc-when ${b.level}">${S(...LEVELS[rank(b)].slice(1))}</p>` : ''}
+        <div class="mc-in"><h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'mc-ar')}<p class="prog-note" dir="auto">${[b.by, !table(b) && onWhat(b)].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' · ')}</p><p class="prog-note">${airs(b) || brief(b)}</p>
+        <div class="acts icos">${ico('start', b, 'Start playing', 'ابدأ اللعب', 'play', 'solid')}${ico('done', b, 'I already played it', 'لعبتها من قبل', 'check')}${ico('own', b, ...(b.own ? ['You own it', 'تملكها', 'owned'] : ['I own it', 'أملكها', 'box']))}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزلها من التالية', 'starred'] : ['Up next', 'التالية', 'star']))}
+          <span class="ico i-flag ${b.level}" data-tip="${esc(b.level ? tip(...LEVELS[rank(b)].slice(1)) : tip('How soon', 'متى'))}"><select data-level data-id="${b.id}" aria-label="${esc(S(`How soon you want to play ${b.title}`, `متى تريد أن تلعب ${b.title}`))}">${LEVELS.map(([k, en, ar]) => `<option value="${k}"${k === b.level ? ' selected' : ''}>${esc(tip(en, ar))}</option>`).join('')}</select></span>${linked(b)}${mover(b)}</div></div></article>`;
   function drawWant() {
     const all = list.filter(on('want'));
     const tabs = [['all', 'All', 'الكل', all.length], ...Object.entries(GROUPS).map(([k, w]) => [k, ...w, all.filter(inGroup(k)).length]), ...(all.some(b => b.own) ? [['own', 'I own it', 'أملكها', all.filter(b => b.own).length], ['buy', 'Not mine yet', 'لا أملكها', all.filter(b => !b.own).length]] : []), ...LEVELS.filter(l => l[0]).map(([k, en, ar]) => ['.' + k, en, ar, all.filter(b => b.level === k).length])].filter(t => t[3]);
@@ -228,10 +243,7 @@
     const full = wanted().sort((a, b) => b.top - a.top || rank(a) - rank(b) || newest(a, b)), some = wantAll || full.length <= 30 ? full : full.slice(0, 24);
     put('b-want', !all.length ? empty(S('Games you want to play go here.', 'هنا ما تريد أن تلعبه.'), 'want', 'Add a game to play', 'أضف لعبة تريدها')
       : `<div class="want-top"><div class="chips" role="group" aria-label="${S('Show', 'اعرض')}">${tabs.map(([k, en, ar, n]) => chip('wanttab', k, en, ar, n, k === wantFilter)).join('')}</div>${full.length > 1 ? `<button class="btn solid" data-act="lucky">${glyph('dice')}<span>${L('Pick one for me', 'اختر لي')}</span></button>` : ''}</div>
-      <div class="mc-grid">${some.map(b => `<article class="mc" data-id="${b.id}">${wide(b)}${b.level ? `<p class="mc-when ${b.level}">${S(...LEVELS[rank(b)].slice(1))}</p>` : ''}
-        <h3 dir="auto">${opener(b)}</h3>${Cover.also(b, 'p', 'mc-ar')}<p class="prog-note" dir="auto">${[b.by, !table(b) && onWhat(b)].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' · ')}</p><p class="prog-note">${airs(b) || brief(b)}</p>
-        <div class="acts icos">${ico('start', b, 'Start playing', 'ابدأ اللعب', 'play', 'solid')}${ico('done', b, 'I already played it', 'لعبتها من قبل', 'check')}${ico('own', b, ...(b.own ? ['You own it', 'تملكها', 'owned'] : ['I own it', 'أملكها', 'box']))}${ico('top', b, ...(b.top ? ['Take off Up next', 'أزلها من التالية', 'starred'] : ['Up next', 'التالية', 'star']))}
-          <span class="ico i-flag ${b.level}" data-tip="${esc(b.level ? tip(...LEVELS[rank(b)].slice(1)) : tip('How soon', 'متى'))}"><select data-level data-id="${b.id}" aria-label="${esc(S(`How soon you want to play ${b.title}`, `متى تريد أن تلعب ${b.title}`))}">${LEVELS.map(([k, en, ar]) => `<option value="${k}"${k === b.level ? ' selected' : ''}>${esc(tip(en, ar))}</option>`).join('')}</select></span>${linked(b)}${mover(b)}</div></article>`).join('')}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
+      <div class="mc-wall">${wall(some)}</div>${some.length < full.length ? more('wantall', full.length) : ''}`);
   }
 
   // What I played: Reading Room, every one on its board.
@@ -715,12 +727,13 @@
     el.disabled = true;
     if (!calm.matches) for (let i = 0; i < 9 && cards.length > 1; i++) { const c = cards[Math.random() * Math.min(12, cards.length) | 0]; c.classList.add('lit'); await wait(70 + i * 12); c.classList.remove('lit'); }
     el.disabled = false;
-    look(one.id, cards.find(c => c.dataset.id === one.id)?.querySelector('.cov').getBoundingClientRect());
+    look(one.id, cards.find(c => c.dataset.id === one.id)?.querySelector('.cov, .wd:not(.real) .wd-cover')?.getBoundingClientRect());
   }
   const ACT = {
     quick: (b, el) => openQuick(el.dataset.as),
     online: () => { const q = $('q').value.trim(); $('answer').hidden = true; $('q').value = ''; openQuick('', q); },
-    look: (b, el) => look(b.id, (el.closest('li, article, .rr-book, .fx-book') || el).querySelector('.cov')?.getBoundingClientRect()),
+    look: (b, el) => look(b.id, (el.closest('li, article, .rr-book, .fx-book') || el).querySelector('.cov, .wd:not(.real) .wd-cover')?.getBoundingClientRect()),
+    stage: b => { staged = b.id; entering = true; drawPlaying(); entering = false; document.querySelector(`.st[data-id="${b.id}"]`)?.focus({ preventScroll: true }); },
     pick, edit: b => openForm(b),
     start: b => move(b, 'playing'), done: b => move(b, 'done'), pause: b => move(b, 'paused'), drop: b => move(b, 'dropped'), want: b => move(b, 'want'),
     plus: async (b, el) => {
